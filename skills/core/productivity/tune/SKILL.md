@@ -10,6 +10,7 @@ Reference for writing any document an agent consumes (a skill, `CLAUDE.md` / `AG
 - Writing a **skill**: also read [MECHANICS.md](MECHANICS.md) for frontmatter, invocation, size, scripts, and routers.
 - Writing a skill that **coordinates several agents** (fan-out, sub-agents, pipelines) or runs one in a **loop**: read [ORCHESTRATION.md](ORCHESTRATION.md).
 - **Testing** a document or its wording: read [TESTING.md](TESTING.md).
+- Resolving a **collision** between two skills whose descriptions compete for the same request: read [COLLISIONS.md](COLLISIONS.md).
 - **Removing, shortening, relocating, or replacing instructions**: read [PRESERVATION.md](PRESERVATION.md) for clause accounting, retirement evidence, and loading-path checks. It is a plain shared reference.
 
 ## Pointers

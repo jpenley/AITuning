@@ -72,6 +72,7 @@ For small work that fits one session, skip `/spec` and `/ticket`: go from `/gril
 - **`/what`**: the last message didn't land; re-explain it plainly.
 - **`/tune`**: write or test a skill, `AGENTS.md` / `CLAUDE.md`, or prompt.
 - **`/retro`**: after a session, find improvements to the agent's environment.
+- **`/skill-mechanic`**: open a page with its own Claude session to browse the installed skills, get a suggestion for a task, and see which overlap or never fire (Claude Code).
 
 **Project context getting stale?** `/retro context` reviews purpose, conflicts, placement, loading, and evidence before retaining, clarifying, relocating, automating, or retiring guidance. `/tune` tests proposed instruction changes. Protective policy needs evidence for its hazard and enforcement; clean sessions alone do not justify deleting it.
 

@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>skill-mechanic</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f5f6f8; --surface: #ffffff; --text: #1a1e24; --muted: #566070; --line: #d3d8e0;
+    --accent: #0b6a6a; --accent-text: #ffffff; --accent-soft: #e2f1f1;
+    --warn: #7a4e00; --warn-soft: #fbf1db; --bad: #9c1c1c; --bad-soft: #fbe6e6; --ok: #17633a; --ok-soft: #e1f3e8;
+    --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px;
+    --t-1: 12px; --t0: 14px; --t1: 16px; --t2: 19px; --t3: 23px;
+    --mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111418; --surface: #1a1e24; --text: #e4e8ee; --muted: #9ba6b5; --line: #343b46;
+      --accent: #56c2c2; --accent-text: #0c1a1a; --accent-soft: #17302f;
+      --warn: #e6b45a; --warn-soft: #302512; --bad: #f08a8a; --bad-soft: #351919; --ok: #6fd39a; --ok-soft: #14301f;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { font-size: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: var(--t0)/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; overflow-wrap: anywhere; }
+  header, main { max-width: 64rem; margin: 0 auto; padding: 0 var(--s4); }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); padding-top: var(--s4); padding-bottom: var(--s3); }
+  h1 { margin: 0; font-size: var(--t2); line-height: 1.2; }
+  .cwd { flex: 1 1 14rem; color: var(--muted); font: var(--t-1)/1.4 var(--mono); }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { min-height: 32px; padding: 0 var(--s3); border: 1px solid var(--line); border-radius: 6px; background: var(--surface); cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  [role=tablist] { display: flex; flex-wrap: wrap; gap: var(--s1); border-bottom: 1px solid var(--line); }
+  [role=tab] { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; min-height: 40px; padding: 0 var(--s4); font-weight: 600; color: var(--muted); }
+  [role=tab][aria-selected=true] { color: var(--text); border-bottom-color: var(--accent); }
+  [role=tabpanel] { padding: var(--s4) 0 var(--s6); }
+  [hidden] { display: none !important; }
+  p { margin: 0 0 var(--s3); }
+  .muted { color: var(--muted); }
+  section > p, .note, details p { max-width: 70ch; }
+  .small { font-size: var(--t0); }
+  .mono { font-family: var(--mono); }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: var(--s3) var(--s4); margin-bottom: var(--s3); }
+  .row { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+  .grow { flex: 1 1 14rem; }
+  .badge { display: inline-block; padding: 0 var(--s2); border: 1px solid var(--line); border-radius: 999px; font-size: var(--t-1); line-height: 20px; white-space: nowrap; }
+  .badge.auto { background: var(--accent-soft); border-color: var(--accent); }
+  .badge.warn { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+  .badge.bad { background: var(--bad-soft); border-color: var(--bad); color: var(--bad); }
+  .note { border-left: 3px solid var(--line); padding: var(--s1) var(--s3); margin-bottom: var(--s3); color: var(--muted); }
+  .state { padding: var(--s4); border: 1px dashed var(--line); border-radius: 8px; color: var(--muted); }
+  .state.error { border-color: var(--bad); color: var(--bad); }
+  input[type=search], input[type=number], select, textarea { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: var(--s2) var(--s3); min-height: 32px; }
+  textarea { width: 100%; min-height: 5.5rem; resize: vertical; }
+  label { font-weight: 600; }
+  .q { background: var(--accent-soft); border-radius: 8px; padding: var(--s2) var(--s3); margin: var(--s3) 0 var(--s2) auto; max-width: 85%; width: fit-content; white-space: pre-wrap; }
+  .a { white-space: pre-wrap; }
+  .a code, .desc code { font: var(--t-1) var(--mono); background: var(--bg); padding: 0 var(--s1); border-radius: 4px; }
+  .desc { color: var(--muted); max-width: 75ch; }
+  .clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--s3); margin-bottom: var(--s4); }
+  .stat b { display: block; font-size: var(--t3); line-height: 1.2; }
+  .num { display: inline-block; min-width: 4.5rem; text-align: right; font-variant-numeric: tabular-nums; }
+  .fix { margin: var(--s1) 0; }
+  .slot { display: inline-block; }
+  .banner { padding: var(--s3) var(--s4); background: var(--warn-soft); color: var(--warn); border-bottom: 1px solid var(--warn); text-align: center; font-weight: 600; }
+  @media (prefers-reduced-motion: no-preference) { button { transition: border-color .12s; } }
+</style>
+</head>
+<body>
+<noscript><p class="banner">skill-mechanic needs JavaScript. Close this tab; the session ends on its own.</p></noscript>
+<div id="ended" class="banner" role="status" hidden></div>
+<header>
+  <h1>skill-mechanic</h1>
+  <div class="cwd" id="cwd" title="Working directory"></div>
+  <button id="exit" type="button">Exit</button>
+</header>
+<main>
+  <div role="tablist" aria-label="skill-mechanic sections">
+    <button role="tab" id="tab-suggest" aria-controls="p-suggest" aria-selected="true" type="button">Suggest</button>
+    <button role="tab" id="tab-catalog" aria-controls="p-catalog" aria-selected="false" tabindex="-1" type="button">Catalog</button>
+    <button role="tab" id="tab-collisions" aria-controls="p-collisions" aria-selected="false" tabindex="-1" type="button">Collisions</button>
+    <button role="tab" id="tab-usage" aria-controls="p-usage" aria-selected="false" tabindex="-1" type="button">Usage</button>
+  </div>
+
+  <section role="tabpanel" id="p-suggest" aria-labelledby="tab-suggest">
+    <p class="muted">Describe what you are about to do. A separate Claude session, with your installed skills, suggests which to use. Nothing here changes the session you came from; copy a command and paste it there.</p>
+    <div class="row small" style="margin-bottom:var(--s3)">
+      <span class="muted">Try:</span>
+      <button type="button" class="ex">I'm about to review a pull request</button>
+      <button type="button" class="ex">A test fails one run in ten</button>
+      <button type="button" class="ex">I need to decide between two designs</button>
+    </div>
+    <label for="ask-text">What are you working on?</label>
+    <textarea id="ask-text" maxlength="4000"></textarea>
+    <div class="row" style="margin:var(--s2) 0 var(--s3)">
+      <button id="ask" class="primary" type="button">Ask</button>
+      <span id="claude-state" class="muted small" role="status" aria-live="polite"></span>
+    </div>
+    <div id="chat" aria-live="polite"></div>
+  </section>
+
+  <section role="tabpanel" id="p-catalog" aria-labelledby="tab-catalog" hidden>
+    <div id="cat-summary" class="note"></div>
+    <details class="card" open>
+      <summary><b>When a skill fires on its own, and when you call it</b></summary>
+      <p style="margin-top:var(--s2)"><b>Auto</b> (model-invoked): the skill's name and description stay in every session's context. Claude reads them and may fire the skill when your request matches, so the description's wording is the whole trigger. You can also type <code>/name</code>. Each costs context in every session, used or not.</p>
+      <p><b>Manual</b> (user-invoked): marked <code>disable-model-invocation: true</code>. It costs no context and runs only when you type <code>/name</code>. Nothing, including other skills, can fire it, so you have to remember it exists.</p>
+      <p class="muted small">Skills built into Claude Code have no file and are not listed. Plugin skills appear as <code>plugin:skill</code>.</p>
+    </details>
+    <div class="row" style="margin-bottom:var(--s3)">
+      <label for="cat-filter" class="small">Filter</label>
+      <input id="cat-filter" type="search" class="grow" placeholder="name or words in the description">
+      <select id="cat-inv" aria-label="Invocation"><option value="">All</option><option value="auto">Auto</option><option value="manual">Manual</option></select>
+      <select id="cat-src" aria-label="Source"><option value="">Any source</option><option value="user">User</option><option value="project">Project</option><option value="plugin">Plugin</option></select>
+    </div>
+    <div id="cat-list"></div>
+  </section>
+
+  <section role="tabpanel" id="p-collisions" aria-labelledby="tab-collisions" hidden>
+    <p class="muted">Pairs of auto skills whose descriptions share wording, so a request might go to the wrong one or neither. A high score means shared wording, not a confirmed misroute: a pair can overlap in words and still route correctly. Manual skills are not compared, because they never compete for a request.</p>
+    <div id="col-list"></div>
+  </section>
+
+  <section role="tabpanel" id="p-usage" aria-labelledby="tab-usage" hidden>
+    <p class="muted">Counts how often each skill fired on its own (<b>auto</b>) or was typed by you (<b>typed</b>), from your local session transcripts. Counts only: no transcript text is kept or sent, and no model is involved. User and plugin skills are judged over every project; a project skill only over its own project's transcripts.</p>
+    <div class="row" style="margin-bottom:var(--s3)">
+      <button id="scan" class="primary" type="button">Scan my transcripts</button>
+      <label for="barely" class="small">Barely used means at most</label>
+      <input id="barely" type="number" min="0" max="50" value="2" style="width:5rem">
+      <span class="small">uses</span>
+      <span id="scan-state" class="muted small" role="status" aria-live="polite"></span>
+    </div>
+    <div id="usage-out"></div>
+  </section>
+</main>
+
+<script>
+'use strict';
+const T = new URL(location.href).searchParams.get('t');
+const $ = (id) => document.getElementById(id);
+const api = (path, init) => fetch(path + (path.includes('?') ? '&' : '?') + 't=' + T, init);
+const post = (path, body) => api(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) });
+const fmt = (n) => Number(n).toLocaleString();
+
+// Every value from skill files, transcripts, or the child session is untrusted: build nodes with textContent only.
+function el(tag, props, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v);
+  }
+  for (const kid of kids.flat()) if (kid != null) n.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+  return n;
+}
+const badge = (text, cls) => el('span', { class: 'badge ' + (cls || ''), text });
+const state = (text, error) => el('div', { class: 'state' + (error ? ' error' : ''), role: error ? 'alert' : 'status', text });
+
+// Inline formatting for text we display: `code` and **bold**, nothing else.
+function richText(parent, text) {
+  text.split(/\n{2,}/).forEach((para) => {
+    const p = el('p');
+    para.split(/(`[^`\n]+`|\*\*[^*\n]+\*\*)/).forEach((part) => {
+      if (part.startsWith('`') && part.endsWith('`') && part.length > 2) p.append(el('code', { text: part.slice(1, -1) }));
+      else if (part.startsWith('**') && part.endsWith('**') && part.length > 4) p.append(el('b', { text: part.slice(2, -2) }));
+      else p.append(part);
+    });
+    parent.append(p);
+  });
+}
+
+async function copy(text, button) {
+  const old = button.textContent;
+  try { await navigator.clipboard.writeText(text); button.textContent = 'Copied'; }
+  catch { const ta = el('textarea', { readonly: '' }); ta.value = text; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); button.textContent = 'Copied'; }
+  setTimeout(() => { button.textContent = old; }, 1600);
+}
+
+let skills = [];
+let collisionsLoaded = false;
+
+// ---------- tabs ----------
+const tabs = [...document.querySelectorAll('[role=tab]')];
+function select(tab) {
+  tabs.forEach((t) => { const on = t === tab; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $(t.getAttribute('aria-controls')).hidden = !on; });
+  if (tab.id === 'tab-collisions' && !collisionsLoaded) loadCollisions();
+}
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => select(t));
+  t.addEventListener('keydown', (e) => {
+    const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    if (next === undefined) return;
+    e.preventDefault(); const n = tabs[(next + tabs.length) % tabs.length]; n.focus(); select(n);
+  });
+});
+
+// ---------- session state and end ----------
+const events = new EventSource('/events?t=' + T);
+events.addEventListener('done', (e) => {
+  const why = { exit: 'Exited.', idle: 'Closed after being idle.', interrupted: 'Interrupted.', closed: 'Closed.' }[JSON.parse(e.data)] || 'Closed.';
+  $('ended').textContent = 'skill-mechanic ' + why.charAt(0).toLowerCase() + why.slice(1) + ' You can close this tab.';
+  $('ended').hidden = false; events.close();
+  document.querySelectorAll('button, input, select, textarea').forEach((n) => { n.disabled = true; });
+});
+events.addEventListener('child', (e) => onChild(JSON.parse(e.data)));
+$('exit').addEventListener('click', () => { post('/exit'); });
+
+// ---------- Suggest ----------
+let claude = { state: 'idle', message: '' };
+let current = null;
+function showClaude() {
+  const m = { starting: 'Starting a Claude session in the background. The first answer can take a little longer.', warm: 'Ready.', busy: 'Thinking…', idle: claude.message || 'Not started yet. It starts when the page opens.' };
+  $('claude-state').textContent = claude.state === 'unavailable' ? (claude.message || 'The Claude session is not available.') : (m[claude.state] || '');
+  $('ask').disabled = claude.state === 'busy' || claude.state === 'unavailable';
+}
+function onChild(e) {
+  if (e.type === 'state') { claude = { state: e.state, message: e.message }; showClaude(); }
+  if (e.type === 'delta' && current) { current.raw += e.text; renderAnswer(false); }
+  if (e.type === 'done' && current) { if (e.text && !current.raw) current.raw = e.text; renderAnswer(true); if (!e.ok && !current.raw) current.node.append(state('The Claude session ended before it answered.', true)); current = null; }
+}
+function renderAnswer(final) {
+  current.node.replaceChildren();
+  richText(current.node, current.raw || '…');
+  if (!final) return;
+  const mentioned = skills.filter((s) => new RegExp('(^|[^A-Za-z0-9:_-])' + s.id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^A-Za-z0-9:_-])').test(current.raw)).slice(0, 6);
+  if (mentioned.length) {
+    const row = el('div', { class: 'row small' }, el('span', { class: 'muted', text: 'Copy a command to paste into your session:' }));
+    mentioned.forEach((s) => row.append(el('button', { type: 'button', text: '/' + s.id, onclick: (ev) => copy('/' + s.id, ev.currentTarget) })));
+    current.node.append(row);
+  }
+}
+async function ask(text) {
+  text = text.trim(); if (!text || claude.state === 'busy') return;
+  $('chat').append(el('div', { class: 'q', text }));
+  const node = el('div', { class: 'a card' });
+  $('chat').append(node);
+  current = { node, raw: '' };
+  renderAnswer(false);
+  const r = await post('/api/ask', { text });
+  if (!r.ok) {
+    let msg = 'Could not ask.'; try { msg = (await r.json()).error || msg; } catch {}
+    node.replaceChildren(state(msg, true)); current = null;
+  } else { $('ask-text').value = ''; }
+}
+$('ask').addEventListener('click', () => ask($('ask-text').value));
+$('ask-text').addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) ask($('ask-text').value); });
+document.querySelectorAll('.ex').forEach((b) => b.addEventListener('click', () => { $('ask-text').value = b.textContent; $('ask-text').focus(); }));
+
+// ---------- Catalog ----------
+function renderCatalog() {
+  const q = $('cat-filter').value.trim().toLowerCase(), inv = $('cat-inv').value, src = $('cat-src').value;
+  const list = skills.filter((s) => (!src || s.source === src) && (!inv || (inv === 'auto') === s.modelInvoked) && (!q || (s.id + ' ' + s.description).toLowerCase().includes(q)));
+  const box = $('cat-list'); box.replaceChildren();
+  if (!list.length) { box.append(state(skills.length ? 'No skill matches that filter.' : 'No skills were found.')); return; }
+  list.sort((a, b) => a.id.localeCompare(b.id)).forEach((s) => {
+    const more = el('button', { type: 'button', class: 'small', text: 'More' });
+    const desc = el('div', { class: 'desc clamp', text: s.description || '(no description)' });
+    const extra = el('div', { class: 'small muted', hidden: '' });
+    const fires = s.modelInvoked ? 'Claude can fire this on its own when a request matches the description; you can also type /' + s.id + '.' : 'Runs only when you type /' + s.id + '. It costs no context.';
+    extra.append(el('p', { text: fires }), el('p', { class: 'mono', text: s.path }));
+    const ex = el('div', { class: 'row small' });
+    more.addEventListener('click', async () => {
+      const open = extra.hidden; extra.hidden = !open; desc.classList.toggle('clamp', !open); more.textContent = open ? 'Less' : 'More';
+      if (open && !ex.dataset.loaded) {
+        ex.dataset.loaded = '1';
+        try {
+          const r = await api('/api/examples?path=' + encodeURIComponent(s.path)); const { prompts } = await r.json();
+          if (prompts.length) { ex.append(el('span', { class: 'muted', text: 'Example requests:' })); prompts.forEach((p) => ex.append(el('button', { type: 'button', text: p, onclick: () => { $('ask-text').value = p; select($('tab-suggest')); $('ask-text').focus(); } }))); }
+        } catch { /* examples are optional */ }
+      }
+    });
+    box.append(el('div', { class: 'card' },
+      el('div', { class: 'row' }, el('b', { class: 'mono', text: s.id }), s.modelInvoked ? badge('Auto', 'auto') : badge('Manual'), badge(s.source + (s.editable ? '' : ', not editable')), s.modelInvoked ? el('span', { class: 'small muted', text: '~' + fmt(s.contextTokens) + ' tokens of context' }) : null),
+      desc, extra, ex, more));
+  });
+}
+['input', 'change'].forEach((ev) => ['cat-filter', 'cat-inv', 'cat-src'].forEach((id) => $(id).addEventListener(ev, renderCatalog)));
+
+// ---------- Collisions ----------
+async function loadCollisions() {
+  collisionsLoaded = true;
+  const box = $('col-list'); box.replaceChildren(state('Comparing descriptions…'));
+  let pairs;
+  try { const r = await api('/api/collisions'); if (!r.ok) throw new Error(); ({ pairs } = await r.json()); }
+  catch { collisionsLoaded = false; box.replaceChildren(state('Could not compare descriptions.', true)); return; }
+  box.replaceChildren();
+  if (!pairs.length) { box.append(state('No pair of auto skills shares enough wording to flag (score 0.30 or higher).')); return; }
+  box.append(el('p', { class: 'small muted', text: pairs.length + ' pair' + (pairs.length === 1 ? '' : 's') + ', highest score first. "Copy tune brief" puts a ready-made request on your clipboard; paste it into your main session, where the tune skill makes the edit and tests it. That needs the tune skill installed.' }));
+  const list = el('div'); box.append(list);
+  const PAGE = 10; let shown = 0;
+  const more = el('button', { type: 'button', onclick: () => draw() });
+  const draw = () => {
+    pairs.slice(shown, shown + PAGE).forEach((p) => {
+      const sel = el('select', { 'aria-label': 'Fix to propose for ' + p.aId + ' and ' + p.bId }, p.fixes.map((f) => el('option', { value: f.fix, text: f.fix })));
+      const sk = (s) => el('span', {}, el('b', { class: 'mono', text: s.id }), ' ', badge(s.source + (s.editable ? '' : ', not editable')));
+      const copyBtn = el('button', { type: 'button', text: 'Copy tune brief', onclick: async (ev) => {
+        const r = await api('/api/brief?a=' + encodeURIComponent(p.a.path) + '&b=' + encodeURIComponent(p.b.path) + '&fix=' + encodeURIComponent(sel.value));
+        if (r.ok) copy(await r.text(), ev.currentTarget);
+      } });
+      list.append(el('div', { class: 'card' },
+        el('div', { class: 'row' }, sk(p.a), el('span', { class: 'muted', text: 'and' }), sk(p.b), badge(Math.round(p.similarity * 100) + '% ' + p.level, p.level === 'possible' ? '' : 'warn')),
+        el('p', { class: 'small muted', style: 'margin:4px 0 8px', text: 'Shared wording: ' + (p.shared.join(', ') || 'none') }),
+        el('details', { class: 'small' }, el('summary', { text: 'Fixes that could apply (the relation between the two skills decides which)' }),
+          p.fixes.map((f) => el('div', { class: 'fix' }, el('b', { text: f.fix + '. ' }), f.detail))),
+        el('div', { class: 'row', style: 'margin-top:8px' }, el('label', { class: 'small', text: 'Brief for' }), sel, copyBtn)));
+    });
+    shown = Math.min(pairs.length, shown + PAGE);
+    more.textContent = 'Show ' + Math.min(PAGE, pairs.length - shown) + ' more (' + shown + ' of ' + pairs.length + ' shown)';
+    more.hidden = shown >= pairs.length;
+  };
+  box.append(more);
+  draw();
+}
+
+// ---------- Usage ----------
+async function scan(rescan) {
+  $('scan').disabled = true; $('scan-state').textContent = rescan ? 'Reading transcripts…' : '';
+  const out = $('usage-out');
+  if (rescan) out.replaceChildren(state('Reading transcripts. A large history can take a few seconds.'));
+  try {
+    const barely = Math.max(0, Math.min(50, parseInt($('barely').value, 10) || 0));
+    const r = await post('/api/usage', { barely, rescan });
+    if (!r.ok) throw new Error();
+    renderUsage(await r.json());
+    $('scan-state').textContent = '';
+  } catch { out.replaceChildren(state('The scan failed.', true)); }
+  $('scan').disabled = false;
+}
+function renderUsage(u) {
+  const out = $('usage-out'); out.replaceChildren();
+  const day = (s) => (s ? s.slice(0, 10) : '?');
+  const idleIds = new Set(u.rows.filter((r) => r.modelInvoked && r.uses <= u.barely).map((r) => r.id));
+  out.append(el('div', { class: 'stats' },
+    el('div', { class: 'card stat' }, el('b', { text: day(u.range.from) + ' to ' + day(u.range.to) }), 'across ' + fmt(u.sessions) + ' sessions (' + fmt(u.files) + ' files)', el('div', { class: 'small muted', text: 'Only what your transcripts still hold.' })),
+    el('div', { class: 'card stat' }, el('b', { text: '~' + fmt(u.idle.contextTokens) + ' tokens' }), fmt(u.idle.count) + ' auto skills used at most ' + u.barely + ' times', el('div', { class: 'small muted', text: 'sit in every session’s context.' })),
+    el('div', { class: 'card stat' }, el('b', { text: '~' + fmt(u.totalContextTokens) + ' tokens' }), 'all auto skills together', el('div', { class: 'small muted', text: 'Estimate: characters divided by four.' }))));
+  if (!u.files) { out.append(state('No transcripts were found, so every count is zero.')); }
+  const plugins = Object.entries(u.plugins).sort((a, b) => b[1].contextTokens - a[1].contextTokens);
+  if (plugins.length) {
+    out.append(el('h2', { text: 'Plugins', style: 'font-size:var(--t1)' }), el('p', { class: 'small muted', text: 'Disabling a plugin removes all of its skills. Consider it only where the uses column is 0 or small.' }));
+    plugins.forEach(([name, p]) => out.append(el('div', { class: 'card row' }, el('b', { class: 'mono grow', text: name }), el('span', { class: 'num', text: fmt(p.skills) + (p.skills === 1 ? ' skill' : ' skills') }), el('span', { class: 'num', text: fmt(p.uses) + (p.uses === 1 ? ' use' : ' uses') }), el('span', { class: 'num', text: '~' + fmt(p.contextTokens) + ' tok' }), el('span', { class: 'slot', style: 'min-width:5.5rem' }, p.uses === 0 && p.modelInvoked ? badge('unused', 'warn') : null))));
+  }
+  out.append(el('h2', { text: 'Skills', style: 'font-size:var(--t1)' }));
+  const sortSel = el('select', { 'aria-label': 'Sort skills' }, [['uses', 'Least used first'], ['load', 'Largest context load first'], ['name', 'Name']].map(([v, t]) => el('option', { value: v, text: t })));
+  const list = el('div');
+  const draw = () => {
+    list.replaceChildren();
+    const rows = [...u.rows].sort(sortSel.value === 'name' ? (a, b) => a.id.localeCompare(b.id) : sortSel.value === 'load' ? (a, b) => b.contextTokens - a.contextTokens : (a, b) => a.uses - b.uses || b.contextTokens - a.contextTokens);
+    rows.forEach((r) => list.append(el('div', { class: 'card row' },
+      el('b', { class: 'mono grow', text: r.id }), el('span', { class: 'slot', style: 'min-width:9rem' }, r.modelInvoked ? badge('Auto', 'auto') : badge('Manual'), ' ', badge(r.source)),
+      el('span', { class: 'num', text: fmt(r.auto) + ' auto' }), el('span', { class: 'num', text: fmt(r.manual) + ' typed' }), el('span', { class: 'num', text: r.modelInvoked ? '~' + fmt(r.contextTokens) + ' tok' : '0 tok' }),
+      el('span', { class: 'slot', style: 'min-width:10.5rem' }, idleIds.has(r.id) ? badge(r.source === 'plugin' ? 'idle: see plugin' : 'idle: consider Manual', 'warn') : null))));
+  };
+  sortSel.addEventListener('change', draw);
+  out.append(el('div', { class: 'row small', style: 'margin-bottom:8px' }, el('label', { text: 'Sort' }), sortSel), list);
+  draw();
+}
+$('scan').addEventListener('click', () => scan(true));
+$('barely').addEventListener('change', () => { if ($('usage-out').childElementCount) scan(false); });
+
+// ---------- start ----------
+(async function init() {
+  try {
+    const r = await api('/api/state'); if (!r.ok) throw new Error();
+    const s = await r.json();
+    skills = s.skills; claude = s.claude; showClaude();
+    $('cwd').textContent = s.cwd;
+    const auto = skills.filter((x) => x.modelInvoked);
+    $('cat-summary').textContent = skills.length + ' skills: ' + auto.length + ' Auto, ' + (skills.length - auto.length) + ' Manual. Auto skills add about ' + fmt(auto.reduce((n, x) => n + x.contextTokens, 0)) + ' tokens to every session (estimate).'
+      + (s.missingPlugins.length ? ' Enabled but not installed: ' + s.missingPlugins.join(', ') + '.' : '');
+    renderCatalog();
+    const want = tabs.find((t) => t.id === 'tab-' + new URL(location.href).searchParams.get('tab')); if (want) select(want);
+  } catch { $('cat-list').replaceChildren(state('Could not load the skill set.', true)); }
+})();
+</script>
+</body>
+</html>

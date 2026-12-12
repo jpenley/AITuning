@@ -56,6 +56,7 @@ Engineering skills for planning, implementation, review, and release.
 | grill | user + model | productivity |
 | handoff | user only | productivity |
 | retro | user only | productivity |
+| skill-mechanic | user only | productivity |
 | survey | user only | productivity |
 | task-talk | background | productivity |
 | tune | user + model | productivity |

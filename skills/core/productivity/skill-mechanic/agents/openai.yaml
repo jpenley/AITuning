@@ -1,0 +1,5 @@
+interface:
+  display_name: "Skill-mechanic"
+  short_description: "Browse, suggest, and check your skills"
+policy:
+  allow_implicit_invocation: false
